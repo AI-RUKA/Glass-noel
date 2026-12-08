@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#29483e">
+  <meta name="description" content="指で回して、ガラスの枝を飾る小さなクリスマスツリー。">
+  <title>Glass Noël — ガラスのクリスマスツリー</title>
+  <link rel="stylesheet" href="./style.css?v=yarn-tree">
+  <script type="module" src="./tree.js?v=ornament-clearance"></script>
+</head>
+<body>
+  <main class="shell">
+    <section class="viewer" aria-label="ツリーのプレビュー">
+      <div class="stage" id="stage">
+        <div class="stage-dust" id="dust" aria-hidden="true"></div>
+        <div class="stage-frame" aria-hidden="true"></div>
+        <canvas id="tree-canvas" tabindex="0" role="img" aria-label="回して飾れるエメラルド色のガラスのクリスマスツリー" aria-description="左右の矢印キーで回転。飾り付けモードでは飾りを選択。プラス・マイナスで拡大・縮小、0で全体表示、Enterで飾りを鳴らします。"></canvas>
+        <div class="chime-glints" id="glints" aria-hidden="true"></div>
+        <div class="load-message" id="load-message" role="status">ツリーを準備中…</div>
+        <section class="ornament-editor" id="ornament-editor" aria-label="飾りの調整" hidden>
+          <div class="editor-heading">
+            <span id="editor-name"></span>
+            <button id="close-editor" type="button" aria-label="調整を閉じる">×</button>
+          </div>
+          <div class="ornament-size" id="ornament-size">
+            <label for="size-slider">大きさ</label>
+            <input id="size-slider" type="range" min="55" max="160" step="1" value="100">
+            <output id="size-value" for="size-slider">100%</output>
+          </div>
+          <div class="ornament-shape" id="ornament-shape" role="group" aria-label="画像オーナメントの形" hidden>
+            <span>形</span>
+            <button id="shape-cutout" type="button" aria-pressed="true">切り抜き</button>
+            <button id="shape-ball" type="button" aria-pressed="false">ボール</button>
+          </div>
+          <div class="ornament-color" id="ornament-color" hidden>
+            <label for="ball-color">ボールの色</label>
+            <input type="color" id="ball-color" value="#b1d3c7">
+            <button type="button" id="reset-ball-color">元の色</button>
+          </div>
+          <div class="ornament-actions" id="ornament-actions" hidden>
+            <button type="button" id="move">移す</button>
+            <button type="button" id="remove">外す</button>
+          </div>
+          <div class="gift-paper" id="gift-paper" hidden>
+            <label for="gift-count">箱の数</label>
+            <select id="gift-count">
+              <option value="1">1 個</option>
+              <option value="2">2 個</option>
+              <option value="3">3 個</option>
+              <option value="4" selected>4 個</option>
+              <option value="5">5 個</option>
+            </select>
+            <label for="gift-target">箱</label>
+            <select id="gift-target">
+              <option value="0">左の箱</option>
+              <option value="1">右の箱</option>
+              <option value="2">手前の小箱</option>
+              <option value="3">手前の大箱</option>
+              <option value="4">左奥の小箱</option>
+            </select>
+            <label for="gift-pattern">包装紙</label>
+            <select id="gift-pattern">
+              <option value="plain">無地</option>
+              <option value="stars">星</option>
+              <option value="stripes">ストライプ</option>
+              <option value="dots">水玉</option>
+            </select>
+            <label for="gift-color">色</label>
+            <input type="color" id="gift-color" value="#a94c62">
+            <div class="gift-wallpaper-actions">
+              <button id="pick-gift-wallpaper" type="button">壁紙を選ぶ</button>
+              <button id="remove-gift-wallpaper" type="button" hidden>柄に戻す</button>
+            </div>
+            <input id="gift-wallpaper" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+            <button id="hide-gifts" type="button">箱を片づける</button>
+          </div>
+        </section>
+        <button id="show-gifts" class="show-gifts" type="button" hidden>プレゼント箱を置く</button>
+        <label class="tree-style">
+          <span aria-hidden="true">ツリー</span>
+          <select id="tree-style" aria-label="ツリーのスタイル">
+            <option value="fir">モミの木</option>
+            <option value="yarn">フェルト</option>
+            <option value="glass">ガラス細工</option>
+            <option value="ceramic">陶器</option>
+            <option value="paper">折り紙</option>
+          </select>
+        </label>
+      </div>
+      <div class="stage-bar">
+        <label class="mode-switch">
+          <input id="mode-toggle" type="checkbox" role="switch" aria-label="飾り付けモード">
+          <span class="mode-track" aria-hidden="true"><span></span></span>
+          <span class="mode-view" aria-hidden="true">鑑賞</span>
+          <span class="mode-edit" aria-hidden="true">飾り付け</span>
+        </label>
+        <button class="catalog-toggle" id="catalog-toggle" type="button" aria-expanded="false" aria-controls="controls"><span class="catalog-charm" aria-hidden="true"></span>オーナメント</button>
+        <button class="sound" id="sound" type="button" aria-pressed="true" aria-label="音をオフにする"><span aria-hidden="true">♫</span></button>
+      </div>
+      <aside class="panel" id="controls" aria-labelledby="catalog-title" hidden>
+        <div class="panel-title">
+          <h1 id="catalog-title">オーナメント</h1>
+          <button class="catalog-close" id="catalog-close" type="button" aria-label="オーナメント一覧を閉じる"><span aria-hidden="true">×</span></button>
+        </div>
+        <div class="catalog-scroll">
+          <p class="panel-help" id="panel-help" hidden>削除する画像を選んでね。</p>
+          <div class="ornament-grid" id="ornament-grid"></div>
+        </div>
+        <div class="catalog-actions">
+          <button class="catalog-action upload" id="upload" type="button"><span class="action-icon" aria-hidden="true">+</span>飾り追加</button>
+          <button class="catalog-action organize-materials" id="organize-materials" type="button" aria-label="素材を整理" aria-pressed="false" disabled><span class="action-icon action-icon-stack" aria-hidden="true"></span>整理</button>
+          <button class="catalog-action export" id="export" type="button" aria-label="透過PNGで保存"><span class="action-icon" aria-hidden="true">↓</span>保存</button>
+        </div>
+        <input type="file" id="file" accept="image/png,image/webp" hidden>
+      </aside>
+      <div class="stage-notices">
+        <div class="pending-actions" id="pending-actions" hidden>
+          <p class="placement-help" id="placement-help" aria-live="polite"></p>
+          <div class="placement-buttons">
+            <button type="button" id="place-front">手前の枝に飾る</button>
+            <button type="button" id="cancel-placement">キャンセル</button>
+          </div>
+        </div>
+        <p class="status" id="status" role="status"></p>
+      </div>
+    </section>
+  </main>
+  <dialog id="delete-image" class="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+    <h2 id="delete-title">素材を削除</h2>
+    <p id="delete-description"></p>
+    <p id="delete-error" role="alert" hidden>削除を保存できませんでした。もう一度試してね。</p>
+    <form method="dialog">
+      <button type="submit" autofocus>キャンセル</button>
+      <button id="confirm-delete-image" type="button">削除する</button>
+    </form>
+  </dialog>
+  <template id="tile-template">
+    <button class="tile" type="button" aria-pressed="false">
+      <span class="tile-face" aria-hidden="true"></span>
+      <span class="tile-label"></span>
+    </button>
+  </template>
+</body>
+</html>
